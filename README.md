@@ -1,5 +1,7 @@
 # THoBoCoin - BSTM Ecosystem Token
 
+Status: [TESTED] — 
+
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Network](https://img.shields.io/badge/Network-BSC-yellow)
 
