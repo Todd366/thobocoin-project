@@ -3,9 +3,9 @@ pragma solidity ^0.8.19;
 
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol";
-import "@openzeppelin/contracts/security/Pausable.sol";
+import "@openzeppelin/contracts/utils/Pausable.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
-import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 contract THoBoCoin is ERC20, ERC20Burnable, Pausable, Ownable, ReentrancyGuard {
     uint256 public constant MAX_SUPPLY = 1_000_000_000 * 10**18;
@@ -34,8 +34,8 @@ contract THoBoCoin is ERC20, ERC20Burnable, Pausable, Ownable, ReentrancyGuard {
         _unpause();
     }
 
-    function _beforeTokenTransfer(address from, address to, uint256 amount) internal override whenNotPaused {
-        super._beforeTokenTransfer(from, to, amount);
+    function _update(address from, address to, uint256 amount) internal override whenNotPaused {
+        super._update(from, to, amount);
     }
 
     function stake(uint256 amount, uint256 lockPeriod) external nonReentrant whenNotPaused {
@@ -44,7 +44,7 @@ contract THoBoCoin is ERC20, ERC20Burnable, Pausable, Ownable, ReentrancyGuard {
 
         _transfer(msg.sender, address(this), amount);
 
-        stakes = Stake({
+        stakes[msg.sender] = Stake({
             amount: amount,
             timestamp: block.timestamp,
             lockPeriod: lockPeriod
@@ -55,12 +55,12 @@ contract THoBoCoin is ERC20, ERC20Burnable, Pausable, Ownable, ReentrancyGuard {
     }
 
     function unstake() external nonReentrant {
-        Stake memory userStake = stakes ;
+        Stake memory userStake = stakes[msg.sender];
         require(userStake.amount > 0, "No active stake");
         require(block.timestamp >= userStake.timestamp + userStake.lockPeriod, "Locked");
 
         uint256 amount = userStake.amount;
-        delete stakes ;
+        delete stakes[msg.sender];
         totalStaked -= amount;
 
         _transfer(address(this), msg.sender, amount);

@@ -1,5 +1,5 @@
 const hre = require("hardhat");
-const fs = require("fs");
+const { ethers } = hre;
 
 // PancakeSwap Router addresses
 const PANCAKESWAP_ROUTER_MAINNET = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
@@ -11,103 +11,68 @@ const ROUTER_ABI = [
 ];
 
 async function main() {
-  console.log("🥞 Adding liquidity to PancakeSwap...\n");
+  console.log("Adding liquidity to PancakeSwap...\n");
 
-  const [deployer] = await hre.ethers.getSigners();
-  console.log("Account:", deployer.address);
-  console.log("Balance:", ethers.utils.formatEther(await deployer.getBalance()), "BNB\n");
+  const [deployer] = await ethers.getSigners();
+  const deployerAddress = await deployer.getAddress();
+  const nativeBalance = await ethers.provider.getBalance(deployerAddress);
+  console.log("Account:", deployerAddress);
+  console.log("Balance:", ethers.formatEther(nativeBalance), "BNB\n");
 
-  // Determine router address based on network
   const isMainnet = hre.network.name === "bscMainnet";
-  const ROUTER_ADDRESS = isMainnet ? PANCAKESWAP_ROUTER_MAINNET : PANCAKESWAP_ROUTER_TESTNET;
+  const routerAddress = isMainnet ? PANCAKESWAP_ROUTER_MAINNET : PANCAKESWAP_ROUTER_TESTNET;
 
-  // Load deployment info
+  const fs = require("fs");
   const deploymentFiles = fs.readdirSync("./deployments")
-    .filter(f => f.includes(hre.network.name))
+    .filter((file) => file.includes(hre.network.name))
     .sort()
     .reverse();
 
   if (deploymentFiles.length === 0) {
-    console.error("❌ No deployment found for this network!");
-    console.log("Run: npm run deploy:testnet (or deploy:mainnet)");
-    return;
+    throw new Error("No deployment found for this network.");
   }
 
   const deploymentInfo = JSON.parse(
-    fs.readFileSync(`./deployments/${deploymentFiles[0]}`)
+    fs.readFileSync(`./deployments/${deploymentFiles[0]}`, "utf8")
   );
-
   const thoboCoinAddress = deploymentInfo.contracts.THoBoCoin.address;
   console.log("THoBoCoin address:", thoboCoinAddress);
 
-  // Get THoBoCoin contract
-  const thoboCoin = await hre.ethers.getContractAt("THoBoCoin", thoboCoinAddress);
+  const thoboCoin = await ethers.getContractAt("THoBoCoin", thoboCoinAddress);
+  const tokenAmount = ethers.parseEther("10000");
+  const nativeAmount = ethers.parseEther("1");
 
-  // Configuration
-  const THB_AMOUNT = ethers.utils.parseEther("10000"); // 10k THB
-  const BNB_AMOUNT = ethers.utils.parseEther("1");      // 1 BNB
+  const tokenBalance = await thoboCoin.balanceOf(deployerAddress);
+  const currentNativeBalance = await ethers.provider.getBalance(deployerAddress);
 
-  console.log("\n📊 Liquidity Parameters:");
-  console.log("THB Amount:", ethers.utils.formatEther(THB_AMOUNT));
-  console.log("BNB Amount:", ethers.utils.formatEther(BNB_AMOUNT));
-  console.log("Router:", ROUTER_ADDRESS);
-
-  // Check balances
-  const thbBalance = await thoboCoin.balanceOf(deployer.address);
-  const bnbBalance = await deployer.getBalance();
-
-  console.log("\n💰 Current Balances:");
-  console.log("THB:", ethers.utils.formatEther(thbBalance));
-  console.log("BNB:", ethers.utils.formatEther(bnbBalance));
-
-  if (thbBalance.lt(THB_AMOUNT)) {
-    console.error("\n❌ Insufficient THB balance!");
-    return;
+  if (tokenBalance < tokenAmount) {
+    throw new Error("Insufficient THB balance.");
+  }
+  if (currentNativeBalance < nativeAmount + ethers.parseEther("0.01")) {
+    throw new Error("Insufficient BNB balance.");
   }
 
-  if (bnbBalance.lt(BNB_AMOUNT.add(ethers.utils.parseEther("0.01")))) {
-    console.error("\n❌ Insufficient BNB balance!");
-    return;
-  }
-
-  // Get router contract
-  const router = new ethers.Contract(ROUTER_ADDRESS, ROUTER_ABI, deployer);
-
-  // Approve router
-  console.log("\n🔓 Approving PancakeSwap Router...");
-  const approveTx = await thoboCoin.approve(ROUTER_ADDRESS, THB_AMOUNT);
+  const router = new ethers.Contract(routerAddress, ROUTER_ABI, deployer);
+  const approveTx = await thoboCoin.approve(routerAddress, tokenAmount);
   await approveTx.wait();
-  console.log("✅ Approval confirmed");
 
-  // Add liquidity
-  console.log("\n💧 Adding liquidity...");
-  const deadline = Math.floor(Date.now() / 1000) + 60 * 20; // 20 minutes
-
+  const deadline = Math.floor(Date.now() / 1000) + 60 * 20;
   const addLiquidityTx = await router.addLiquidityETH(
     thoboCoinAddress,
-    THB_AMOUNT,
-    THB_AMOUNT.mul(95).div(100), // 5% slippage
-    BNB_AMOUNT.mul(95).div(100),
-    deployer.address,
+    tokenAmount,
+    tokenAmount * 95n / 100n,
+    nativeAmount * 95n / 100n,
+    deployerAddress,
     deadline,
-    { value: BNB_AMOUNT }
+    { value: nativeAmount }
   );
 
   console.log("Transaction hash:", addLiquidityTx.hash);
-  console.log("⏳ Waiting for confirmation...");
-
   const receipt = await addLiquidityTx.wait();
-  console.log("✅ Liquidity added successfully!");
-  
-  console.log("\n🔗 Next steps:");
-  console.log("1. Visit PancakeSwap: https://pancakeswap.finance/");
-  console.log("2. Add THB token:", thoboCoinAddress);
-  console.log("3. Start trading!");
+  console.log("Liquidity added in block:", receipt.blockNumber);
 }
 
-main()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error(error);
-    process.exit(1);
-  });
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
