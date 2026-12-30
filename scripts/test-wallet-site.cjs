@@ -24,6 +24,7 @@ assert.match(html, /testnet\.bscscan\.com/);
 assert.match(html, /await tx\.wait\(\)/);
 assert.match(html, /balance\.lt\(amount\)/);
 assert.match(html, /aria-live="polite"/);
+assert.match(html, /the two balances are separate/);
 assert.match(html, /<label for="to">/);
 assert.match(html, /<label for="amt">/);
 assert.doesNotMatch(html, /<input[^>]*(?:private.?key|seed.?phrase|mnemonic)/i);
