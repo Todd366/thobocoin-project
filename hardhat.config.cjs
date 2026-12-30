@@ -10,9 +10,12 @@ const config = {
   },
   networks: {
     bscTestnet: {
-      url: "https://data-seed-prebsc-1-s1.binance.org:8545",
+      // Public fallback is for read-only/test use. Set BSC_TESTNET_RPC for deployment.
+      url: process.env.BSC_TESTNET_RPC || "https://data-seed-prebsc-1-s1.binance.org:8545",
       chainId: 97,
-      accounts: ["ec91f4a0d466c8cf3f87e34e2051b203759abe985ee2150a78c0a83c7995b9ea"],
+      // Never commit a private key. Set PRIVATE_KEY in the local environment.
+      // An empty account list intentionally prevents signing/deployment without a configured key.
+      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
       gas: 2100000,
       gasPrice: 10000000000
     }
