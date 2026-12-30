@@ -3,10 +3,10 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
+    "dev": "vite --root site",
+    "build": "vite build --root site",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview",
+    "preview": "vite preview --root site",
     "compile": "hardhat compile",
     "test": "hardhat test",
     "deploy:testnet": "hardhat run scripts/deploy.js --network bscTestnet",
@@ -16,7 +16,10 @@
     "clean": "hardhat clean",
     "add:liquidity": "hardhat run scripts/add-liquidity.js --network bscTestnet",
     "setup:rooms": "hardhat run scripts/setup-rooms.js --network bscTestnet",
-    "test:wallet": "node scripts/test-wallet-site.cjs"
+    "test:wallet": "node scripts/test-wallet-site.cjs",
+    "dev:legacy": "vite",
+    "build:legacy": "tsc && vite build",
+    "typecheck:legacy": "tsc"
   },
   "dependencies": {
     "@openzeppelin/contracts": "^5.5.0",
