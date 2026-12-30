@@ -18,8 +18,7 @@ async function main() {
   assert.match(html, /function transfer\(address,uint256\)/);
   assert.match(html, /eth_requestAccounts/);
   assert.match(html, /wallet_switchEthereumChain/);
-  assert.match(html, /switchingNetwork=true/);
-  assert.match(html, /if\(!switchingNetwork\)location\.reload\(\)/);
+  assert.match(html, /Number\.parseInt\(chainId,16\)===CHAIN_ID/);
   assert.match(html, /wallet_watchAsset/);
   assert.match(html, /testnet\.bscscan\.com/);
   assert.match(html, /await tx\.wait\(\)/);
@@ -61,8 +60,8 @@ async function main() {
 
   class MockBigNumber {
     constructor(value) { this.value = BigInt(value); }
-    lt(other) { return this.value < other.value; }
-    lte(other) { return this.value <= other.value; }
+    lt(other) { return this.value < (other instanceof MockBigNumber ? other.value : BigInt(other)); }
+    lte(other) { return this.value <= (other instanceof MockBigNumber ? other.value : BigInt(other)); }
   }
 
   const parseUnits = (value, decimals) => {
@@ -106,7 +105,6 @@ async function main() {
   };
 
   class MockWeb3Provider {
-    constructor() {}
     async getNetwork() { return { chainId }; }
     async getCode(address) {
       assert.equal(address, tokenAddress);
@@ -171,6 +169,9 @@ async function main() {
   assert.equal(getElement("hist").href, "https://testnet.bscscan.com/token/" + tokenAddress + "?a=" + account);
   assert.equal(reloadCount, 0, "The app must not reload during its own network switch");
 
+  providerEvents.chainChanged("0x61");
+  assert.equal(reloadCount, 0, "Switching to the target testnet should not reload the wallet");
+
   getElement("to").value = recipient;
   getElement("amt").value = "10";
   await getElement("send").listeners.click();
@@ -179,6 +180,21 @@ async function main() {
   assert.equal(getElement("txlink").hidden, false, "A transaction link should be shown");
   assert.match(getElement("txlink").href, /testnet\.bscscan\.com\/tx\/0x/);
   assert.equal(getElement("msg").textContent, "Transfer confirmed on BNB Smart Chain Testnet.");
+
+  getElement("to").value = "not-an-address";
+  getElement("amt").value = "1";
+  await getElement("send").listeners.click();
+  assert.equal(getElement("msg").textContent, "Enter a valid recipient address.");
+
+  getElement("to").value = recipient;
+  getElement("amt").value = "0";
+  await getElement("send").listeners.click();
+  assert.equal(getElement("msg").textContent, "Enter an amount above zero.");
+
+  getElement("amt").value = "1000";
+  await getElement("send").listeners.click();
+  assert.equal(getElement("msg").textContent, "Insufficient THB balance.");
+  assert.equal(tokenBalance, 990n * scale, "An insufficient-balance attempt must not transfer tokens");
 
   await getElement("copy").listeners.click();
   assert.equal(copiedText, account, "Receive action should copy the connected address");
