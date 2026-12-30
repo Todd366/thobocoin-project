@@ -17,6 +17,8 @@ assert.match(html, /function balanceOf\(address\)/);
 assert.match(html, /function transfer\(address,uint256\)/);
 assert.match(html, /eth_requestAccounts/);
 assert.match(html, /wallet_switchEthereumChain/);
+assert.match(html, /switchingNetwork=true/);
+assert.match(html, /if\(!switchingNetwork\)location\.reload\(\)/);
 assert.match(html, /wallet_watchAsset/);
 assert.match(html, /testnet\.bscscan\.com/);
 assert.match(html, /await tx\.wait\(\)/);
