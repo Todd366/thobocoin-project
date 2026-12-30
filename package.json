@@ -38,7 +38,7 @@
     "hardhat": "^2.28.0",
     "typescript": "^5.5.4",
     "vite": "^7.3.1",
-    "wagmi": "^3.5.0",
+    "wagmi": "^2.19.3",
     "viem": "^2.46.3",
     "@rainbow-me/rainbowkit": "^2.2.10"
   }
