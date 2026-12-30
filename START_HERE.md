@@ -24,7 +24,7 @@ This repository contains:
 **Read First:**
 - [Project Overview](PROJECT_OVERVIEW.md) - High-level summary
 - [Whitepaper](docs/WHITEPAPER.md) - Complete vision
-- [Quick Start Guide](docs/QUICKSTART.md) - Deploy in 15 minutes
+- [Quick Start Guide](docs/QUICKSTART.md) - Setup instructions
 
 **Smart Contracts:**
 - [THoBoCoin.sol](contracts/THoBoCoin.sol) - Main token contract
