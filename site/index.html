@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#00708E"><title>THB Wallet · BSTM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#F2F7FA;color:#122128;font:16px/1.45 Roboto,system-ui,sans-serif}
+header{background:linear-gradient(135deg,#00708E,#0A7F9B);color:#fff;padding:22px 18px 46px}
+header h1{margin:0;font-size:22px}main{max-width:520px;margin:-30px auto 0;padding:0 14px 30px}
+section{background:#fff;border:1px solid #D7DEE4;border-radius:24px;padding:18px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:16px}.big{font-size:34px;font-weight:800;color:#005A74}
+.m{color:#54656D;font-size:14px;word-break:break-all}
+input,button{width:100%;min-height:48px;border-radius:16px;font:inherit;margin-top:8px}
+input{border:1px solid #D7DEE4;padding:0 14px}
+button{border:2px solid #005A74;background:#005A74;color:#fff;font-weight:700}
+button.o{background:#fff;color:#096D87;border-color:#096D87}button:disabled{opacity:.5}
+a{color:#00708E}[hidden]{display:none}
+</style></head><body>
+<header><h1>THB Wallet</h1><div>BSTM · test network only · THB has no money value</div></header>
+<main>
+<section><div id="msg" class="m" role="status">Connect your wallet to see your THB.</div>
+<button id="con">Connect wallet</button><a id="open" hidden>Open in MetaMask</a></section>
+<div id="app" hidden>
+<section><h2>Balance</h2><div class="big"><span id="bal">0</span> THB</div><div id="gas" class="m"></div></section>
+<section><h2>Send</h2><input id="to" placeholder="Address (0x…)" autocomplete="off">
+<input id="amt" inputmode="decimal" placeholder="Amount"><button id="send">Send THB</button></section>
+<section><h2>Receive</h2><div id="me" class="m"></div><button id="copy" class="o">Copy my address</button>
+<button id="add" class="o">Add THB to my wallet</button><p><a id="hist" target="_blank" rel="noopener">My history on BscScan</a></p></section>
+</div>
+<section class="m">BSTM never asks for your secret phrase or private key. Do not type it here or send it to anyone.</section>
+</main>
+<script src="ethers.js"></script>
+<script>
+const T="0xaf2f749ea89b3aa9a2d2028dba4004cb3c615628",$=i=>document.getElementById(i),eth=window.ethereum;
+const ABI=["function balanceOf(address) view returns (uint256)","function transfer(address,uint256) returns (bool)"];
+let me,c,p;const say=t=>$("msg").textContent=t;
+const why=e=>e.code===4001||e.code==="ACTION_REJECTED"?"Cancelled.":(e.reason||e.data&&e.data.message||e.message||"Something went wrong.");
+async function chain(){try{await eth.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x61"}]})}
+catch(e){if(e.code!==4902)throw e;await eth.request({method:"wallet_addEthereumChain",params:[{chainId:"0x61",chainName:"BSC Testnet",nativeCurrency:{name:"tBNB",symbol:"tBNB",decimals:18},rpcUrls:["https://data-seed-prebsc-1-s1.bnbchain.org:8545"],blockExplorerUrls:["https://testnet.bscscan.com"]}]})}}
+async function load(){$("bal").textContent=ethers.utils.commify(ethers.utils.formatEther(await c.balanceOf(me)));
+$("gas").textContent="Test BNB for fees: "+(+ethers.utils.formatEther(await p.getBalance(me))).toFixed(4)}
+async function connect(){try{say("Connecting…");const a=await eth.request({method:"eth_requestAccounts"});await chain();
+p=new ethers.providers.Web3Provider(eth);me=ethers.utils.getAddress(a[0]);c=new ethers.Contract(T,ABI,p.getSigner());
+$("me").textContent=me;$("hist").href="https://testnet.bscscan.com/token/"+T+"?a="+me;
+await load();$("app").hidden=false;$("con").hidden=true;say("Connected.")}catch(e){say(why(e))}}
+$("con").onclick=()=>{if(eth)return connect();say("No wallet found in this browser.");
+$("open").href="https://metamask.app.link/dapp/"+location.host;$("open").hidden=false};
+$("send").onclick=async()=>{const to=$("to").value.trim(),n=$("amt").value.trim();
+if(!ethers.utils.isAddress(to))return say("That address is not valid.");
+let v;try{v=ethers.utils.parseEther(n)}catch{return say("Enter a valid amount.")}
+if(v.lte(0))return say("Enter an amount above zero.");
+if(!confirm("Send "+n+" THB to "+to+"?"))return;
+$("send").disabled=true;try{await chain();say("Confirm in your wallet…");const tx=await c.transfer(to,v);
+say("Sent. Waiting for the network…");await tx.wait();await load();$("amt").value="";say("Done: "+n+" THB sent.")}
+catch(e){say(why(e))}$("send").disabled=false};
+$("copy").onclick=()=>navigator.clipboard.writeText(me).then(()=>say("Address copied."));
+$("add").onclick=()=>eth.request({method:"wallet_watchAsset",params:{type:"ERC20",options:{address:T,symbol:"THB",decimals:18}}}).catch(e=>say(why(e)));
+if(eth){eth.on("accountsChanged",()=>location.reload());eth.on("chainChanged",()=>location.reload())}
+</script></body></html>
