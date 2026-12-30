@@ -1,21 +1,51 @@
-# THoBoCoin Wallet — Start Here
+# 🎯 START HERE - THoBoCoin Project
 
-THoBoCoin is currently **testnet-only**. Do not treat this repository as a commercial or mainnet release.
+Welcome! This repository contains the THoBoCoin token project and a BNB Smart Chain Testnet wallet. It is not a production-ready commercial or mainnet release.
 
-1. Read [README.md](README.md) for the current verified scope and release blockers.
-2. The supported wallet interface is [site/index.html](site/index.html).
-3. The deployed testnet contract source is [verified on BscScan](https://testnet.bscscan.com/address/0xaf2f749ea89b3aa9a2d2028dba4004cb3c615628#code).
-4. Run the checks:
+## Current Status
+
+- Testnet only: BNB Smart Chain Testnet, chain ID 97.
+- The supported wallet interface is `site/index.html`.
+- THB test tokens have no monetary value.
+- The wallet balance is separate from the Digital Mall database balance.
+- Key rotation, API-key rotation, written legal classification, and the two-phone transfer test remain outstanding.
+
+## 📦 What's Inside
+
+This repository contains:
+- Smart contracts (Solidity) for BEP-20 token
+- Frontend dashboard (Web3 interface)
+- Deployment scripts (automated)
+- Automated contract tests and static wallet checks; real two-phone acceptance is still pending
+- Project documentation
+
+## 🚀 Quick Links
+
+**Read First:**
+- [Project Overview](PROJECT_OVERVIEW.md) - High-level summary
+- [Whitepaper](docs/WHITEPAPER.md) - Complete vision
+- [Quick Start Guide](docs/QUICKSTART.md) - Deploy in 15 minutes
+
+**Smart Contracts:**
+- [THoBoCoin.sol](contracts/THoBoCoin.sol) - Main token contract
+- [BSTMRoomRegistry.sol](contracts/BSTMRoomRegistry.sol) - Ecosystem management
+- [THoBoGovernance.sol](contracts/THoBoGovernance.sol) - Governance system
+
+**For Developers:**
+- [README.md](README.md) - Technical documentation
+- [Deployment Checklist](docs/DEPLOYMENT_CHECKLIST.md) - Launch guide
+
+## ⚡ Quick Start
 
 ```bash
+# Install dependencies
 npm install
+
+# Run tests
 npm test
-npm run test:wallet
-npm run build
-```
 
-The wallet supports connection, balance display, sending, receiving, token import, and an external BscScan history link. It uses BNB Smart Chain Testnet (chain ID 97); testnet THB has no monetary value.
-
-The wallet and Digital Mall database balances are separate. The exposed deployment key and API credentials still require rotation. A real two-phone transfer test and written legal classification are also outstanding.
-
-Never share a private key or recovery phrase.
+# Deploy to testnet
+npm run deploy:testnet
+📞 Support
+Telegram: https://t.me/Todd366Bot
+Website: https://bstm-x.vercel.app/
