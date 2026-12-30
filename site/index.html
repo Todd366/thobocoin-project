@@ -82,7 +82,7 @@ const ABI=[
   "function decimals() view returns (uint8)",
   "function symbol() view returns (string)"
 ];
-let me=null,p=null,c=null,decimals=18,switchingNetwork=false;
+let me=null,p=null,c=null,decimals=18;
 const say=message=>{$("msg").textContent=message};
 const why=error=>{
   if(error?.code===4001||error?.code==="ACTION_REJECTED")return "Request cancelled in your wallet.";
@@ -90,25 +90,20 @@ const why=error=>{
 };
 
 async function ensureTestnet(){
-  switchingNetwork=true;
   try{
-    try{
-      await eth.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x61"}]});
-    }catch(error){
-      if(error.code!==4902)throw error;
-      await eth.request({
-        method:"wallet_addEthereumChain",
-        params:[{
-          chainId:"0x61",
-          chainName:"BNB Smart Chain Testnet",
-          nativeCurrency:{name:"tBNB",symbol:"tBNB",decimals:18},
-          rpcUrls:["https://data-seed-prebsc-1-s1.bnbchain.org:8545"],
-          blockExplorerUrls:["https://testnet.bscscan.com"]
-        }]
-      });
-    }
-  }finally{
-    switchingNetwork=false;
+    await eth.request({method:"wallet_switchEthereumChain",params:[{chainId:"0x61"}]});
+  }catch(error){
+    if(error.code!==4902)throw error;
+    await eth.request({
+      method:"wallet_addEthereumChain",
+      params:[{
+        chainId:"0x61",
+        chainName:"BNB Smart Chain Testnet",
+        nativeCurrency:{name:"tBNB",symbol:"tBNB",decimals:18},
+        rpcUrls:["https://data-seed-prebsc-1-s1.bnbchain.org:8545"],
+        blockExplorerUrls:["https://testnet.bscscan.com"]
+      }]
+    });
   }
 }
 
@@ -203,7 +198,13 @@ $("add").addEventListener("click",async()=>{
 
 if(eth?.on){
   eth.on("accountsChanged",()=>location.reload());
-  eth.on("chainChanged",()=>{if(!switchingNetwork)location.reload();});
+  eth.on("chainChanged",chainId=>{
+    if(Number.parseInt(chainId,16)===CHAIN_ID){
+      if(p&&c&&me)load().catch(error=>say(why(error)));
+      return;
+    }
+    location.reload();
+  });
 }
 </script>
 </body>
