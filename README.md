@@ -43,10 +43,16 @@ npm test
 
 # Deploy to testnet
 npm run deploy:testnet
-📚 Documentation
-Quick Start Guide
-Whitepaper
-Deployment Checklist
+
+# Validate and build the wallet
+npm run test:wallet
+npm run build
+```
+
+## 📚 Documentation
+- [Quick Start Guide](docs/QUICKSTART.md)
+- [Whitepaper](docs/WHITEPAPER.md)
+- [Deployment Checklist](docs/DEPLOYMENT_CHECKLIST.md)
 🔗 BSTM Links
 Telegram: https://t.me/Todd366Bot
 Website: https://bstm-x.vercel.app/
