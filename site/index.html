@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#00708E"><title>THB Wallet · BSTM</title>
+<meta name="theme-color" content="#05667f"><title>THB Wallet · BSTM</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#F2F7FA;color:#122128;font:16px/1.45 Roboto,system-ui,sans-serif}
 header{background:linear-gradient(135deg,#00708E,#0A7F9B);color:#fff;padding:22px 18px 46px}
@@ -13,8 +13,18 @@ input{border:1px solid #D7DEE4;padding:0 14px}
 button{border:2px solid #005A74;background:#005A74;color:#fff;font-weight:700}
 button.o{background:#fff;color:#096D87;border-color:#096D87}button:disabled{opacity:.5}
 a{color:#00708E}[hidden]{display:none}
+
+:root{--line:#d2e2e6}body{background:#f2f7f9;color:#0a1f22;font-family:Roboto,"Segoe UI",system-ui,sans-serif}
+header{background:linear-gradient(160deg,#0b4a2e 0%,#05667f 55%,#087894 100%);padding:20px 22px 56px;border-radius:0 0 32px 32px}
+.brand{display:flex;align-items:center;gap:12px;max-width:520px;margin:0 auto 14px}
+.brand img{width:58px;height:58px;padding:5px;background:#fff;border-radius:16px;object-fit:contain}
+.brand h1{font-size:26px}.brand h1 b{color:#5fc6dd}header>div:last-child{max-width:520px;margin:auto}
+section{border-color:var(--line);border-radius:20px;box-shadow:0 6px 18px rgba(6,40,50,.08)}
+button{min-height:54px;border-color:#05667f;background:#05667f;font-weight:700;font-size:17px}
+button.o{background:#fff;color:#05667f;border-color:var(--line)}.big{color:#05667f}a{color:#05667f}
+.foot{text-align:center;color:#46606a;font-size:14px}
 </style></head><body>
-<header><h1>THB Wallet</h1><div>BSTM · test network only · THB has no money value</div></header>
+<header><div class="brand"><img src="logo.png" alt="BSTM"><h1>THB <b>Wallet</b></h1></div><div>BSTM · test network only · THB has no money value</div></header>
 <main>
 <section><div id="msg" class="m" role="status">Connect your wallet to see your THB.</div>
 <button id="con">Connect wallet</button><a id="open" hidden>Open in MetaMask</a></section>
@@ -26,6 +36,7 @@ a{color:#00708E}[hidden]{display:none}
 <button id="add" class="o">Add THB to my wallet</button><p><a id="hist" target="_blank" rel="noopener">My history on BscScan</a></p></section>
 </div>
 <section class="m">BSTM never asks for your secret phrase or private key. Do not type it here or send it to anyone.</section>
+<p class="foot">A BSTM Ecosystem app</p>
 </main>
 <script src="ethers.js"></script>
 <script>
